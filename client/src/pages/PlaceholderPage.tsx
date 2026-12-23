@@ -1,27 +1,21 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import Logo from '../components/Logo'
+import ThemeSwitcher from '../components/ThemeSwitcher'
 
 type PlaceholderPageProps = {
   title: string
 }
 
 function PlaceholderPage({ title }: PlaceholderPageProps) {
-  const { websiteId } = useParams()
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-      <span className="font-mono text-xs text-accent">
-        PULSE
-      </span>
+      <Logo />
 
       <h1 className="text-3xl font-semibold tracking-tight">
         {title}
       </h1>
 
-      {websiteId && (
-        <p className="text-sm text-secondary">
-          Website ID: {websiteId}
-        </p>
-      )}
+      <ThemeSwitcher />
 
       <Link
         to={title === 'Home' ? '/demo' : '/'}

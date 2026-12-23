@@ -115,3 +115,23 @@
     outline-offset: 3px;
   }
 }
+
+html:has(.mobile-menu:modal) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu {
+    transition: transform 200ms ease-out, display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+
+  .mobile-menu:not([open]) {
+    transform: translateX(100%);
+  }
+
+  @starting-style {
+    .mobile-menu[open] {
+      transform: translateX(100%);
+    }
+  }
+}

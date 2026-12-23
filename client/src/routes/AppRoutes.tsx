@@ -1,4 +1,8 @@
 import { Routes, Route } from 'react-router-dom'
+import DashboardLayout from '../layouts/DashboardLayout'
+import Dashboard from '../pages/Dashboard'
+import Websites from '../pages/Websites'
+import Settings from '../pages/Settings'
 import PlaceholderPage from '../pages/PlaceholderPage'
 
 function AppRoutes() {
@@ -19,30 +23,15 @@ function AppRoutes() {
         element={<PlaceholderPage title="Login" />}
       />
 
-      <Route
-        path="/demo"
-        element={<PlaceholderPage title="Demo" />}
-      />
+      <Route element={<DashboardLayout demo />}>
+        <Route path="demo" element={<Dashboard demo />} />
+      </Route>
 
-      <Route
-        path="/dashboard"
-        element={<PlaceholderPage title="Dashboard" />}
-      />
-
-      <Route
-        path="/dashboard/:websiteId"
-        element={<PlaceholderPage title="Website Analytics" />}
-      />
-
-      <Route
-        path="/websites"
-        element={<PlaceholderPage title="Websites" />}
-      />
-
-      <Route
-        path="/settings"
-        element={<PlaceholderPage title="Settings" />}
-      />
+      <Route element={<DashboardLayout />}>
+        <Route path="dashboard/:websiteId?" element={<Dashboard />} />
+        <Route path="websites" element={<Websites />} />
+        <Route path="settings" element={<Settings />} />
+      </Route>
 
       <Route
         path="*"
