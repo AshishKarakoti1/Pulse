@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { PiList, PiX } from 'react-icons/pi'
 import { NavLink, useLocation } from 'react-router-dom'
-import ThemeSwitcher from './ThemeSwitcher'
 
 type MobileMenuProps = {
   links: { label: string; to: string }[]
@@ -74,11 +73,6 @@ function MobileMenu({ links }: MobileMenuProps) {
               </NavLink>
             ))}
           </nav>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-4">
-            <span className="text-sm font-medium">Theme</span>
-            <ThemeSwitcher />
-          </div>
         </div>
       </dialog>
     </div>

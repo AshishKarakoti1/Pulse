@@ -1,9 +1,17 @@
+import ActiveVisitors from '../components/ActiveVisitors'
+import ReportBoundary from '../components/ReportBoundary'
+import { useRef, useState } from 'react'
+import DateFilter from '../components/DateFilter'
+import { defaultRange } from '../data/dateRange'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import WebsiteSwitcher from '../components/WebsiteSwitcher'
 import TrafficOverview from '../components/TrafficOverview'
 import { sampleWebsites } from '../data/sampleWebsites'
 
 function Dashboard({ demo = false }: { demo?: boolean }) {
+  const dateButton = useRef<HTMLButtonElement>(null)
+  const [compare, setCompare] = useState(false)
+  const [range, setRange] = useState(defaultRange)
   const { websiteId } = useParams()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -39,20 +47,33 @@ function Dashboard({ demo = false }: { demo?: boolean }) {
   return (
     <>
       <h1 className="sr-only">Dashboard for {selected.name}</h1>
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-        <WebsiteSwitcher
-          websites={sampleWebsites}
-          selected={selected}
-          onSelect={switchWebsite}
-        />
-        <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
-          <span className="rounded-badge bg-selected px-2 py-1 text-xs font-medium">
-            {demo ? 'Demo · Sample data' : 'Sample data'}
+      <div className="flex flex-col items-start gap-3 xl:flex-row xl:items-center">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-5">
+          <WebsiteSwitcher
+            websites={sampleWebsites}
+            selected={selected}
+            onSelect={switchWebsite}
+          />
+          <ActiveVisitors key={selected.id} site={selected} />
+        </div>
+        <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-x-1.5 gap-y-2 sm:flex sm:w-auto sm:flex-wrap sm:gap-3 xl:ml-auto">
+          <span className="col-start-1 row-start-1 whitespace-nowrap rounded-badge bg-selected px-1.5 py-1 text-[11px] font-medium sm:px-2 sm:text-xs">
+            {demo && <span className="max-[370px]:sr-only">Demo &middot; </span>}Sample data
           </span>
-          <span className="text-[13px] text-secondary">22 Dec 2026 · Through 18:00 UTC</span>
+          <button type="button" aria-pressed={compare} onClick={() => setCompare(value => !value)}
+            className="col-start-2 row-start-1 min-h-11 whitespace-nowrap rounded-control border border-control-border px-2 text-xs font-medium sm:px-3 sm:text-sm hover:bg-surface-muted aria-pressed:border-accent aria-pressed:bg-selected aria-pressed:text-accent">
+            {compare && <span className="hidden sm:inline" aria-hidden="true">✓ </span>}Compare
+          </button>
+          <DateFilter triggerRef={dateButton} range={range} onChange={setRange} />
         </div>
       </div>
-      <TrafficOverview site={selected} />
+      <ReportBoundary key={selected.id}>
+        <TrafficOverview site={selected} range={range} compare={compare}
+          onChangeDates={() => {
+            dateButton.current?.focus()
+            dateButton.current?.click()
+          }} />
+      </ReportBoundary>
     </>
   )
 }

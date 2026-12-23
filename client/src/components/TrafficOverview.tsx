@@ -1,43 +1,109 @@
+import RankedReport from './RankedReport'
+import { PiChartLine, PiInfo } from 'react-icons/pi'
+import { lazy, useMemo } from 'react'
+import type { DateRange } from '../data/dateRange'
+import { trafficReport, percentageChange } from '../data/trafficReport'
 import type { SampleWebsite } from '../data/sampleWebsites'
 
-function TrafficOverview({ site }: { site: SampleWebsite }) {
-  const views = site.pages.reduce((sum, page) => sum + page.views, 0)
+const TechnologyReports = lazy(() => import('./TechnologyReports'))
+const TrafficChart = lazy(() => import('./TrafficChart'))
+
+type Props = { site: SampleWebsite; range: DateRange; compare: boolean; onChangeDates: () => void }
+
+const explanations = {
+  visitors: 'Each browser ID counts once per UTC day. A browser visiting on Monday and Tuesday counts twice. This is an estimate, not a count of individual people.',
+  views: 'Every recorded page load counts, including repeat views and refreshes.',
+  ratio: 'Page views divided by the sum of daily visitors. Six views and three daily visitor counts give 2.00. A dash means there were no visitors.',
+}
+
+function format(value: number | null, ratio: boolean) {
+  if (value === null) return '—'
+  return ratio ? value.toFixed(2) : value.toLocaleString('en-US')
+}
+
+function Change({ value, baseline, ratio }: {
+  value: number | null; baseline: number | null; ratio: boolean
+}) {
+  const change = percentageChange(value, baseline)
+  const color = !change ? 'text-secondary' : change > 0 ? 'text-positive' : 'text-negative'
+  return (
+    <dd className="mt-1 flex flex-wrap gap-x-2 text-xs text-secondary sm:text-sm">
+      {change !== null && (
+        <span className={'font-medium ' + color}>
+          {change > 0 ? '↑ +' : change < 0 ? '↓ −' : ''}
+          {Math.abs(change) > 0 && Math.abs(change) < 0.05 ? '<0.1' : Math.abs(change).toFixed(1)}%
+        </span>
+      )}
+      <span>vs {format(baseline, ratio)}</span>
+    </dd>
+  )
+}
+
+function TrafficOverview({ site, range, compare, onChangeDates }: Props) {
+  const { current, previous, pages, sources, technology, days } = useMemo(
+    () => trafficReport(site, range, compare), [site, range, compare]
+  )
+  const empty = current.views === 0
   const metrics = [
-    { label: 'Visitors', value: site.visitors },
-    { label: 'Page views', value: views.toLocaleString('en-US') },
-    { label: 'Views per visitor', value: site.visitors ? (views / site.visitors).toFixed(2) : '—' },
-  ]
+    { label: 'Visitors', key: 'visitors' },
+    { label: 'Page views', key: 'views' },
+    { label: 'Views per visitor', key: 'ratio' },
+  ] as const
 
   return (
-    <section aria-label="Traffic overview" className="mt-6 rounded-card border border-border bg-surface tabular-nums">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-t-card bg-border sm:grid-cols-3">
-        {metrics.map(({ label, value }) => (
-          <div key={label} className="bg-surface p-4 last:col-span-2 md:p-6 sm:last:col-span-1">
-            <dt className="text-[13px] font-medium text-secondary md:text-sm">{label}</dt>
-            <dd className="mt-1 text-2xl font-semibold tracking-tight md:text-[32px]">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="border-t border-border p-4 md:p-6">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold">Top pages</h2>
-          <span className="text-[13px] text-secondary">Page views</span>
-        </div>
-        <ol className="mt-4 space-y-2 text-sm">
-          {site.pages.map(({ path, views: count }) => (
-            <li key={path} className="relative flex items-center justify-between gap-4 px-3 py-3">
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 rounded-badge bg-selected"
-                style={{ width: views ? `${(count / views) * 100}%` : '0%' }}
-              />
-              <span className="relative wrap-anywhere">{path}</span>
-              <span className="relative font-medium">{count}</span>
-            </li>
+    <>
+      <section aria-label="Traffic overview" className="mt-6 rounded-card border border-border bg-surface tabular-nums">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-t-card bg-border sm:grid-cols-3">
+          {metrics.map(({ label, key }) => (
+            <div key={label} className="bg-surface p-4 last:col-span-2 md:p-6 sm:last:col-span-1">
+              <dt className="flex items-center gap-1 text-[13px] font-medium text-secondary md:text-sm">
+                {label}
+                <button type="button" aria-label={'About ' + label.toLowerCase()} popoverTarget={'help-' + key}
+                  className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-selected hover:text-accent"
+                  onClick={event => {
+                    const button = event.currentTarget.getBoundingClientRect()
+                    const panel = document.getElementById('help-' + key)
+                    if (!panel) return
+                    panel.style.left = Math.max(12, Math.min(button.left - 20, window.innerWidth - 300)) + 'px'
+                    panel.style.top = Math.max(12, Math.min(button.bottom + 6, window.innerHeight - 200)) + 'px'
+                  }}>
+                  <PiInfo size={16} aria-hidden="true" />
+                </button>
+                <span id={'help-' + key} popover="auto"
+                  className="fixed inset-auto m-0 max-h-[75dvh] w-72 max-w-[calc(100vw-24px)] overflow-auto rounded-control border border-border bg-surface p-4 text-sm font-normal text-primary shadow-lg">
+                  {explanations[key]}
+                </span>
+              </dt>
+              <dd className="mt-1 text-2xl font-semibold tracking-tight md:text-[32px]">{format(current[key], key === 'ratio')}</dd>
+              {previous && <Change value={current[key]} baseline={previous[key]} ratio={key === 'ratio'} />}
+            </div>
           ))}
-        </ol>
-      </div>
-    </section>
+        </dl>
+        {compare && !previous && (
+          <p role="status" className="border-t border-border p-4 text-sm text-secondary">
+            Comparison unavailable. The previous period extends beyond the 180 days of sample history.
+          </p>
+        )}
+        {empty ? (
+          <div className="border-t border-border px-4 py-12 text-center">
+            <PiChartLine aria-hidden="true" size={36} className="mx-auto mb-3 text-secondary" />
+            <h2 role="status" className="font-semibold">No traffic in this date range</h2>
+            <p className="mt-2 text-sm text-secondary">{site.name} recorded no page views for the selected dates.</p>
+            <button type="button" className="mt-4 min-h-11 rounded-control border border-control-border px-4 text-sm font-medium hover:bg-surface-muted"
+              onClick={onChangeDates}>Change date range</button>
+          </div>
+        ) : <TrafficChart days={days} siteId={site.id} />}
+      </section>
+      {!empty && (
+        <>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <RankedReport title="Top pages" unit="Page views" rows={pages} />
+            <RankedReport title="Traffic sources" unit="Arrivals" rows={sources} />
+          </div>
+          <TechnologyReports key={site.id + range.from + range.to} {...technology} total={current.views} />
+        </>
+      )}
+    </>
   )
 }
 
