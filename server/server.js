@@ -1,3 +1,5 @@
+import { createSessionMiddleware } from "./middleware/session.js";
+import authRoutes from "./routes/auth.js";
 import express from "express";
 import mongoose from "mongoose";
 import connectDB from "./config/db.js";
@@ -23,6 +25,10 @@ app.disable("x-powered-by");
 
 app.use(securityHeaders);
 app.use(corsOptions);
+app.use("/api/auth", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 app.use("/api", apiLimiter);
 
 app.use(express.json({ limit: "10kb" }));
@@ -55,9 +61,6 @@ app.get("/api/ready", async (req, res) => {
   }
 });
 
-app.use(notFound);
-app.use(errorHandler);
-
 const startServer = async () => {
   try {
     await connectDB();
@@ -69,6 +72,12 @@ const startServer = async () => {
     ]);
 
     console.log("Database models initialized");
+
+    // Production assumes one trusted reverse proxy in front of Express.
+    if (NODE_ENV === "production") app.set("trust proxy", 1);
+    app.use("/api/auth", createSessionMiddleware(), authRoutes);
+    app.use(notFound);
+    app.use(errorHandler);
 
     app.listen(PORT, () => {
       console.log(`Pulse API running on http://localhost:${PORT}`);

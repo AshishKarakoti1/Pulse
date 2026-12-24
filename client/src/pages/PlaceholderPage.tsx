@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo'
-import ThemeSwitcher from '../components/ThemeSwitcher'
 
 type PlaceholderPageProps = {
   title: string
@@ -14,8 +13,6 @@ function PlaceholderPage({ title }: PlaceholderPageProps) {
       <h1 className="text-3xl font-semibold tracking-tight">
         {title}
       </h1>
-
-      <ThemeSwitcher />
 
       <Link
         to={title === 'Home' ? '/demo' : '/'}

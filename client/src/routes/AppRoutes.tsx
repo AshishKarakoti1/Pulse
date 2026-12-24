@@ -1,4 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
+import { GuestRoute, ProtectedRoute } from './SessionGate'
+import Login from '../pages/Login'
+import Register from '../pages/Register'
 import DashboardLayout from '../layouts/DashboardLayout'
 import Dashboard from '../pages/Dashboard'
 import Websites from '../pages/Websites'
@@ -8,35 +11,26 @@ import PlaceholderPage from '../pages/PlaceholderPage'
 function AppRoutes() {
   return (
     <Routes>
-      <Route
-        path="/"
-        element={<PlaceholderPage title="Home" />}
-      />
+      <Route path="/" element={<PlaceholderPage title="Home" />} />
 
-      <Route
-        path="/register"
-        element={<PlaceholderPage title="Register" />}
-      />
-
-      <Route
-        path="/login"
-        element={<PlaceholderPage title="Login" />}
-      />
+      <Route element={<GuestRoute />}>
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+      </Route>
 
       <Route element={<DashboardLayout demo />}>
         <Route path="demo" element={<Dashboard demo />} />
       </Route>
 
-      <Route element={<DashboardLayout />}>
-        <Route path="dashboard/:websiteId?" element={<Dashboard />} />
-        <Route path="websites" element={<Websites />} />
-        <Route path="settings" element={<Settings />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="dashboard/:websiteId?" element={<Dashboard />} />
+          <Route path="websites" element={<Websites />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
       </Route>
 
-      <Route
-        path="*"
-        element={<PlaceholderPage title="404 — Page Not Found" />}
-      />
+      <Route path="*" element={<PlaceholderPage title="404 - Page Not Found" />} />
     </Routes>
   )
 }
