@@ -1,3 +1,4 @@
+import trackRoutes from "./routes/track.js";
 import websiteRoutes from "./routes/websites.js";
 import { createSessionMiddleware } from "./middleware/session.js";
 import authRoutes from "./routes/auth.js";
@@ -25,6 +26,7 @@ const NODE_ENV = process.env.NODE_ENV || "development";
 app.disable("x-powered-by");
 
 app.use(securityHeaders);
+app.use("/api/track", trackRoutes);
 app.use(corsOptions);
 app.use(["/api/auth", "/api/websites"], (req, res, next) => {
   res.set("Cache-Control", "no-store");

@@ -5,6 +5,8 @@ export default function Installation({ site }: { site: Website }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const code = useRef<HTMLTextAreaElement>(null)
   const [feedback, setFeedback] = useState('')
+  const local = window.location.hostname === 'localhost'
+  const localSite = site.domain.endsWith('.localhost')
   const snippet = `<script defer src="${window.location.origin}/tracker.js" data-site-id="${site.trackingId}"></script>`
 
   async function copySnippet() {
@@ -32,15 +34,24 @@ export default function Installation({ site }: { site: Website }) {
         <h2 id={`setup-${site.id}`} className="wrap-anywhere text-xl font-semibold">Install Pulse on {site.name}</h2>
         <p className="mt-2 wrap-anywhere text-secondary">{site.domain} &middot; {site.status}</p>
         <p className="my-4 rounded-control bg-surface-muted p-3 leading-6">
-          Preview only. The tracker is not available yet. Wait until Pulse is deployed before installing it.
+          {local
+            ? 'Local testing only. Keep Pulse running on localhost with the API on port 5000. Never publish this localhost snippet.'
+            : 'Use this snippet on the registered HTTPS site. Check that Pulse serves the tracker and routes /api/track to the API.'}
         </p>
         <textarea ref={code} readOnly aria-label="Tracking snippet" rows={4} value={snippet}
           className="w-full resize-y rounded-control border border-control-border bg-page p-3 font-mono text-sm break-all" />
-        <ol className="mt-4 list-decimal space-y-2 pl-5 leading-6 text-secondary wrap-anywhere">
-          <li>After deployment, copy the snippet from the live Pulse dashboard.</li>
-          <li>Paste it once before <code>&lt;/head&gt;</code> in the shared HTML for {site.domain}. In Vite, use <code>index.html</code>.</li>
-          <li>Publish the change, visit the site and refresh Pulse to check for an accepted page view.</li>
-        </ol>
+        {local && !localSite ? (
+          <p className="mt-4 leading-6 text-secondary">
+            For local testing, register a separate site such as shop.localhost.
+            For {site.domain}, copy the snippet from the live Pulse dashboard after deployment.
+          </p>
+        ) : (
+          <ol className="mt-4 list-decimal space-y-2 pl-5 leading-6 text-secondary wrap-anywhere">
+            <li>Copy the snippet and paste it once before <code>&lt;/head&gt;</code> in the shared HTML for {site.domain}. In Vite, use <code>index.html</code>.</li>
+            <li>{local ? 'Start your local site' : 'Publish the change'} and open {local ? 'http' : 'https'}://{site.domain}{local ? ' on its development port' : ''}.</li>
+            <li>Refresh Pulse after the visit. An accepted page view sets the status to Active for 24 hours.</li>
+          </ol>
+        )}
         <p role="status" className="mt-3 text-secondary">{feedback}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-3">
           <button type="button" onClick={() => dialog.current?.close()} className="min-h-11 rounded-control border border-control-border px-4">Close</button>
