@@ -24,6 +24,9 @@ const websiteSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // Kept after individual page views expire. Only ingestion updates this.
+    lastEventAt: { type: Date, default: null },
+
     trackingId: {
       type: String,
       required: true,
@@ -36,6 +39,8 @@ const websiteSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+websiteSchema.index({ ownerId: 1, domain: 1 }, { unique: true });
 
 const Website = mongoose.model("Website", websiteSchema);
 

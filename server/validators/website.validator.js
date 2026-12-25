@@ -13,5 +13,6 @@ export const websiteSchema = z.strictObject({
     .toLowerCase()
     .min(1, "Domain is required")
     .max(253, "Domain is too long")
-    .pipe(z.hostname("Enter a valid domain")),
+    .pipe(z.hostname("Enter a valid domain"))
+    .refine(domain => domain.includes(".") && !domain.endsWith("."), "Enter a domain like example.com"),
 });

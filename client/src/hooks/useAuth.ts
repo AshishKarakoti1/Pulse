@@ -3,13 +3,13 @@ import { getSession, login, logout, register, type User } from '../api/auth'
 
 const sessionKey = ['session'] as const
 
-export function useSession(mode: 'guest' | 'protected' | 'settings') {
+export function useSession(mode: 'guest' | 'protected' | 'settings' | 'websites') {
   return useQuery<User | null>({
     queryKey: sessionKey,
     // Only guest pages can reuse a recent signed-out result.
     staleTime: (query) => mode === 'guest' && query.state.data === null ? 10_000 : 0,
-    // Settings already sits inside the protected route.
-    refetchOnMount: mode !== 'settings',
+    // Settings and Websites sit inside the protected route.
+    refetchOnMount: mode === 'guest' || mode === 'protected',
     networkMode: 'always',
     queryFn: ({ signal }) => getSession(signal),
     retry: false,

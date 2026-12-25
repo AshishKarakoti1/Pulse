@@ -1,3 +1,4 @@
+import websiteRoutes from "./routes/websites.js";
 import { createSessionMiddleware } from "./middleware/session.js";
 import authRoutes from "./routes/auth.js";
 import express from "express";
@@ -25,7 +26,7 @@ app.disable("x-powered-by");
 
 app.use(securityHeaders);
 app.use(corsOptions);
-app.use("/api/auth", (req, res, next) => {
+app.use(["/api/auth", "/api/websites"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
@@ -75,7 +76,9 @@ const startServer = async () => {
 
     // Production assumes one trusted reverse proxy in front of Express.
     if (NODE_ENV === "production") app.set("trust proxy", 1);
-    app.use("/api/auth", createSessionMiddleware(), authRoutes);
+    const session = createSessionMiddleware();
+    app.use("/api/auth", session, authRoutes);
+    app.use("/api/websites", session, websiteRoutes);
     app.use(notFound);
     app.use(errorHandler);
 
