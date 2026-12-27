@@ -13,7 +13,7 @@ const fullDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 })
 
-export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string; days: DailyTraffic[]; siteId: string }) {
+export default function TrafficChart({ days, siteId, cutoff, preview = false }: { preview?: boolean; cutoff: string; days: DailyTraffic[]; siteId: string }) {
   const [metric, setMetric] = useState<Metric>('visitors')
   if (!days.length) return <p className="p-4">No traffic data for these dates.</p>
 
@@ -30,15 +30,15 @@ export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string;
   return (
     <section aria-label="Daily traffic" className="border-t border-border p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">Traffic</h2>
-        <div role="group" aria-label="Chart metric" className="flex rounded-control border border-border p-1">
+        <h2 className="font-semibold">{preview ? 'Daily visitors' : 'Traffic'}</h2>
+        {!preview && <div role="group" aria-label="Chart metric" className="flex rounded-control border border-border p-1">
           {(['visitors', 'views'] as const).map(key => (
             <button key={key} type="button" aria-pressed={key === metric} onClick={() => setMetric(key)}
               className="min-h-9 rounded-badge px-3 text-sm font-medium text-secondary hover:text-primary aria-pressed:bg-selected aria-pressed:text-accent">
               {labels[key]}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       <p aria-live="polite" className="mt-2 text-[13px] text-secondary">
         {days.length > 1 ? 'Peak daily ' : 'Daily '}{labels[metric].toLowerCase()}{' '}
@@ -59,7 +59,7 @@ export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string;
       <div className="mt-4 h-[220px] min-w-0 [--area-opacity:0.08] [[data-theme=dark]_&]:[--area-opacity:0.10] sm:h-[320px]">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart key={siteId + metric + days[0].date + last.date + (firstPrevious?.date ?? '')}
-            data={days} accessibilityLayer aria-label={labels[metric] + ' by UTC day'}
+            data={days} accessibilityLayer={!preview} aria-label={labels[metric] + ' by UTC day'}
             margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="date" tickFormatter={date => shortDate.format(new Date(date))}
@@ -68,7 +68,7 @@ export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string;
             <YAxis width={45} axisLine={false} tickLine={false} allowDecimals={false}
               tickFormatter={n => n.toLocaleString('en-US')}
               tick={{ fill: 'var(--secondary)', fontSize: 12 }} />
-            <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--secondary)', strokeDasharray: '3 4' }}
+            {!preview && <Tooltip isAnimationActive={false} cursor={{ stroke: 'var(--secondary)', strokeDasharray: '3 4' }}
               content={({ active, payload }) => {
                 const day: DailyTraffic | undefined = payload?.[0]?.payload
                 if (!active || !day) return null
@@ -84,7 +84,7 @@ export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string;
                     )}
                   </div>
                 )
-              }} />
+              }} />}
             <Area type="monotone" dataKey={metric} name={labels[metric]} stroke="var(--accent)" strokeWidth={2}
               fill="var(--accent)" fillOpacity="var(--area-opacity)" isAnimationActive={false}
               dot={days.length === 1 ? { r: 4, fill: 'var(--accent)' } : false}
@@ -98,7 +98,7 @@ export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string;
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <details className="mt-3 text-sm">
+      {!preview && <details className="mt-3 text-sm">
         <summary className="w-fit cursor-pointer py-2 font-medium text-accent">View daily data</summary>
         <div className="max-h-72 overflow-auto" tabIndex={0} role="region" aria-label="Daily traffic values">
           <table className="w-full text-right text-xs sm:text-sm">
@@ -126,7 +126,7 @@ export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string;
             </tbody>
           </table>
         </div>
-      </details>
+      </details>}
     </section>
   )
 }

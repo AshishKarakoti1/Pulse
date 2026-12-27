@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { PiList, PiX } from 'react-icons/pi'
 import { NavLink, useLocation } from 'react-router-dom'
 
 type MobileMenuProps = {
+  children: ReactNode
   links: { label: string; to: string }[]
 }
 
-function MobileMenu({ links }: MobileMenuProps) {
+function MobileMenu({ links, children }: MobileMenuProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const location = useLocation()
 
@@ -73,6 +74,7 @@ function MobileMenu({ links }: MobileMenuProps) {
               </NavLink>
             ))}
           </nav>
+          <div className="border-t border-border py-3">{children}</div>
         </div>
       </dialog>
     </div>

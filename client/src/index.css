@@ -116,6 +116,12 @@
   }
 }
 
+@media (width < 64rem) {
+  html:has([aria-controls="landing-nav"][aria-expanded="true"]) {
+    overflow: hidden;
+  }
+}
+
 html:has(dialog:modal) {
   overflow: hidden;
 }

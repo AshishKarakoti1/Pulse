@@ -1,14 +1,18 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react'
-import { parseTheme, ThemeContext, type Theme } from './ThemeContext'
+import { ThemeContext, type Theme } from './ThemeContext'
 
 const storageKey = 'pulse-theme'
 
 function readTheme(): Theme {
   try {
-    return parseTheme(localStorage.getItem(storageKey))
+    const saved = localStorage.getItem(storageKey)
+    if (saved === 'light' || saved === 'dark') return saved
   } catch {
-    return 'system'
+    // Storage may be blocked.
   }
+
+  // Start with the device appearance for new visitors and old System preferences.
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 function ThemeProvider({ children }: { children: ReactNode }) {
@@ -25,23 +29,7 @@ function ThemeProvider({ children }: { children: ReactNode }) {
   }
 
   useLayoutEffect(() => {
-    const root = document.documentElement
-
-    if (theme !== 'system') {
-      root.dataset.theme = theme
-      return
-    }
-
-    const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
-
-    function applySystemTheme() {
-      root.dataset.theme = darkMode.matches ? 'dark' : 'light'
-    }
-
-    applySystemTheme()
-    darkMode.addEventListener('change', applySystemTheme)
-
-    return () => darkMode.removeEventListener('change', applySystemTheme)
+    document.documentElement.dataset.theme = theme
   }, [theme])
 
   return (

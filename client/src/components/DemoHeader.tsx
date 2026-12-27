@@ -11,8 +11,8 @@ function DemoHeader() {
       <ThemeSwitcher />
       <Link
         to="/register"
-        className="flex min-h-11 w-full items-center justify-center rounded-control bg-action px-4
-          text-sm font-medium text-action-text hover:bg-action-hover min-[420px]:w-auto sm:ml-2"
+        className="flex min-h-11 whitespace-nowrap items-center justify-center rounded-control bg-action px-3
+          text-sm font-medium text-action-text hover:bg-action-hover min-[420px]:px-4 sm:ml-2"
       >
         Get started
       </Link>

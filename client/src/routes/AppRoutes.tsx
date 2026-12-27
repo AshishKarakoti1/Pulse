@@ -3,6 +3,7 @@ import { GuestRoute, ProtectedRoute } from './SessionGate'
 import Login from '../pages/Login'
 import Register from '../pages/Register'
 import DashboardLayout from '../layouts/DashboardLayout'
+import Landing from '../pages/Landing'
 import Dashboard from '../pages/Dashboard'
 import Websites from '../pages/Websites'
 import Settings from '../pages/Settings'
@@ -11,7 +12,7 @@ import PlaceholderPage from '../pages/PlaceholderPage'
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<PlaceholderPage title="Home" />} />
+      <Route path="/" element={<Landing />} />
 
       <Route element={<GuestRoute />}>
         <Route path="/register" element={<Register />} />

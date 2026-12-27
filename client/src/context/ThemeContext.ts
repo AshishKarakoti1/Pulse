@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-export type Theme = 'light' | 'dark' | 'system'
+export type Theme = 'light' | 'dark'
 
 type ThemeContextValue = {
   theme: Theme
@@ -17,8 +17,4 @@ export function useTheme() {
   }
 
   return context
-}
-
-export function parseTheme(value: string | null): Theme {
-  return value === 'light' || value === 'dark' ? value : 'system'
 }

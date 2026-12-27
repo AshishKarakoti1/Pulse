@@ -15,10 +15,10 @@ function PlaceholderPage({ title }: PlaceholderPageProps) {
       </h1>
 
       <Link
-        to={title === 'Home' ? '/demo' : '/'}
+        to="/"
         className="text-sm font-medium text-accent hover:underline"
       >
-        {title === 'Home' ? 'Open demo' : 'Back to home'}
+        Back to home
       </Link>
     </main>
   )

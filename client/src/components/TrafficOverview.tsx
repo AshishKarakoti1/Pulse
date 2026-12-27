@@ -11,8 +11,10 @@ type Props = {
   report: AnalyticsReport
   site: { id: string; name: string }
   compare: boolean
-  onChangeDates: () => void
-}
+} & (
+  | { preview: true; onChangeDates?: never }
+  | { preview?: false; onChangeDates: () => void }
+)
 
 const explanations = {
   visitors: 'Each browser ID counts once per UTC day. A browser visiting on Monday and Tuesday counts twice. This is an estimate, not a count of individual people.',
@@ -48,7 +50,7 @@ function Change({ value, baseline, ratio }: {
   )
 }
 
-function TrafficOverview({ installation, report, site, compare, onChangeDates }: Props) {
+function TrafficOverview({ preview = false, installation, report, site, compare, onChangeDates }: Props) {
   const { current, previous, pages, sources, technology, days } = report
   const empty = current.views === 0
   const metrics = [
@@ -65,6 +67,7 @@ function TrafficOverview({ installation, report, site, compare, onChangeDates }:
             <div key={label} className="bg-surface p-4 last:col-span-2 md:p-6 sm:last:col-span-1">
               <dt className="flex items-center gap-1 text-[13px] font-medium text-secondary md:text-sm">
                 {label}
+                {!preview && <>
                 <button type="button" aria-label={'About ' + label.toLowerCase()} popoverTarget={'help-' + key}
                   className="grid size-6 shrink-0 place-items-center rounded-full hover:bg-selected hover:text-accent"
                   onClick={event => {
@@ -80,6 +83,7 @@ function TrafficOverview({ installation, report, site, compare, onChangeDates }:
                   className="fixed inset-auto m-0 max-h-[75dvh] w-72 max-w-[calc(100vw-24px)] overflow-auto rounded-control border border-border bg-surface p-4 text-sm font-normal text-primary shadow-lg">
                   {explanations[key]}
                 </span>
+                </>}
               </dt>
               <dd className="mt-1 text-2xl font-semibold tracking-tight md:text-[32px]">{format(current[key], key === 'ratio')}</dd>
               {previous && <Change value={current[key]} baseline={previous[key]} ratio={key === 'ratio'} />}
@@ -91,7 +95,7 @@ function TrafficOverview({ installation, report, site, compare, onChangeDates }:
             The previous period falls outside the 180-day history. Choose a shorter or more recent range to compare.
           </p>
         )}
-        {empty ? (
+        {empty && preview ? <p className="p-4">No sample traffic available.</p> : empty ? (
           <div className="border-t border-border px-4 py-12 text-center">
             <PiChartLine aria-hidden="true" size={36} className="mx-auto mb-3 text-secondary" />
             {installation ? (
@@ -111,9 +115,9 @@ function TrafficOverview({ installation, report, site, compare, onChangeDates }:
               </>
             )}
           </div>
-        ) : <TrafficChart cutoff={report.cutoff} days={days} siteId={site.id} />}
+        ) : <TrafficChart preview={preview} cutoff={report.cutoff} days={days} siteId={site.id} />}
       </section>
-      {!empty && (
+      {!preview && !empty && (
         <>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <RankedReport title="Top pages" unit="Page views" rows={pages} />
