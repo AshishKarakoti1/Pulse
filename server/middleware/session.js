@@ -9,7 +9,7 @@ const cookieOptions = {
   path: "/",
   httpOnly: true,
   secure: production,
-  sameSite: production ? "none" : "lax",
+  sameSite: "lax",
 };
 
 export function createSessionMiddleware() {
