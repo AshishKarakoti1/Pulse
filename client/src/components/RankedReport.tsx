@@ -1,10 +1,11 @@
+import type { RankedRow } from '../types/analytics'
 import { useRef } from 'react'
 import { PiArrowUpRight, PiGlobeSimple, PiX } from 'react-icons/pi'
 
 type Props = {
   title: string
   unit: 'Page views' | 'Arrivals'
-  rows: { label: string; count: number }[]
+  rows: RankedRow[]
 }
 
 export default function RankedReport({ title, unit, rows }: Props) {

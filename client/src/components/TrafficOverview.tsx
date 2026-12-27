@@ -1,14 +1,18 @@
 import RankedReport from './RankedReport'
 import { PiChartLine, PiInfo } from 'react-icons/pi'
-import { lazy, useMemo } from 'react'
-import type { DateRange } from '../data/dateRange'
-import { trafficReport, percentageChange } from '../data/trafficReport'
-import type { SampleWebsite } from '../data/sampleWebsites'
+import { lazy, type ReactNode } from 'react'
+import type { AnalyticsReport } from '../types/analytics'
 
 const TechnologyReports = lazy(() => import('./TechnologyReports'))
 const TrafficChart = lazy(() => import('./TrafficChart'))
 
-type Props = { site: SampleWebsite; range: DateRange; compare: boolean; onChangeDates: () => void }
+type Props = {
+  installation?: ReactNode
+  report: AnalyticsReport
+  site: { id: string; name: string }
+  compare: boolean
+  onChangeDates: () => void
+}
 
 const explanations = {
   visitors: 'Each browser ID counts once per UTC day. A browser visiting on Monday and Tuesday counts twice. This is an estimate, not a count of individual people.',
@@ -19,6 +23,11 @@ const explanations = {
 function format(value: number | null, ratio: boolean) {
   if (value === null) return '—'
   return ratio ? value.toFixed(2) : value.toLocaleString('en-US')
+}
+
+function percentageChange(current: number | null, previous: number | null) {
+  if (current === null || !previous) return null
+  return (current - previous) / previous * 100
 }
 
 function Change({ value, baseline, ratio }: {
@@ -39,10 +48,8 @@ function Change({ value, baseline, ratio }: {
   )
 }
 
-function TrafficOverview({ site, range, compare, onChangeDates }: Props) {
-  const { current, previous, pages, sources, technology, days } = useMemo(
-    () => trafficReport(site, range, compare), [site, range, compare]
-  )
+function TrafficOverview({ installation, report, site, compare, onChangeDates }: Props) {
+  const { current, previous, pages, sources, technology, days } = report
   const empty = current.views === 0
   const metrics = [
     { label: 'Visitors', key: 'visitors' },
@@ -81,18 +88,30 @@ function TrafficOverview({ site, range, compare, onChangeDates }: Props) {
         </dl>
         {compare && !previous && (
           <p role="status" className="border-t border-border p-4 text-sm text-secondary">
-            Comparison unavailable. The previous period extends beyond the 180 days of sample history.
+            The previous period falls outside the 180-day history. Choose a shorter or more recent range to compare.
           </p>
         )}
         {empty ? (
           <div className="border-t border-border px-4 py-12 text-center">
             <PiChartLine aria-hidden="true" size={36} className="mx-auto mb-3 text-secondary" />
-            <h2 role="status" className="font-semibold">No traffic in this date range</h2>
-            <p className="mt-2 text-sm text-secondary">{site.name} recorded no page views for the selected dates.</p>
-            <button type="button" className="mt-4 min-h-11 rounded-control border border-control-border px-4 text-sm font-medium hover:bg-surface-muted"
-              onClick={onChangeDates}>Change date range</button>
+            {installation ? (
+              <>
+                <h2 role="status" className="font-semibold">Waiting for the first page view</h2>
+                <p className="mt-2 text-sm text-secondary">
+                  Install the tracking script on {site.name}, then visit a page to start collecting traffic.
+                </p>
+                <div className="mt-2">{installation}</div>
+              </>
+            ) : (
+              <>
+                <h2 role="status" className="font-semibold">No traffic in this date range</h2>
+                <p className="mt-2 text-sm text-secondary">{site.name} recorded no page views for the selected dates.</p>
+                <button type="button" className="mt-4 min-h-11 rounded-control border border-control-border px-4 text-sm font-medium hover:bg-surface-muted"
+                  onClick={onChangeDates}>Change date range</button>
+              </>
+            )}
           </div>
-        ) : <TrafficChart days={days} siteId={site.id} />}
+        ) : <TrafficChart cutoff={report.cutoff} days={days} siteId={site.id} />}
       </section>
       {!empty && (
         <>
@@ -100,7 +119,8 @@ function TrafficOverview({ site, range, compare, onChangeDates }: Props) {
             <RankedReport title="Top pages" unit="Page views" rows={pages} />
             <RankedReport title="Traffic sources" unit="Arrivals" rows={sources} />
           </div>
-          <TechnologyReports key={site.id + range.from + range.to} {...technology} total={current.views} />
+          <TechnologyReports key={site.id + days[0]?.date + days.at(-1)?.date} {...technology} total={current.views} />
+          <p className="mt-4 text-sm text-secondary">Country data is unavailable because Pulse does not collect visitor locations.</p>
         </>
       )}
     </>

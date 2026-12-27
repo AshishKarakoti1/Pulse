@@ -1,9 +1,9 @@
 import { useRef, type Ref } from 'react'
 import { PiCalendarBlank } from 'react-icons/pi'
-import { earliest, presets, today, type DateRange } from '../data/dateRange'
-import { sampleNow } from '../data/sampleTraffic'
+import type { Calendar, DateRange } from '../data/dateRange'
 
 type Props = {
+  calendar: Calendar
   triggerRef: Ref<HTMLButtonElement>
   range: DateRange
   onChange: (range: DateRange) => void
@@ -13,7 +13,8 @@ const format = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric',
 })
 
-export default function DateFilter({ triggerRef, range, onChange }: Props) {
+export default function DateFilter({ calendar, triggerRef, range, onChange }: Props) {
+  const { earliest, presets, today, cutoff } = calendar
   const dialog = useRef<HTMLDialogElement>(null)
 
   const endInput = useRef<HTMLInputElement>(null)
@@ -38,7 +39,7 @@ export default function DateFilter({ triggerRef, range, onChange }: Props) {
       </button>
       <span aria-live="polite" className="col-span-3 row-start-2 text-xs text-secondary sm:text-[13px]">
         {format.formatRange(new Date(range.from), new Date(range.to))}
-        {range.to === today ? ' through ' + sampleNow.slice(11, 16) : ''} UTC
+        {range.to === today ? ' through ' + cutoff : ''} UTC
       </span>
       <dialog ref={dialog} aria-labelledby="dates-title" closedby="any"
         onClick={event => {

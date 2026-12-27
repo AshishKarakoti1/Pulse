@@ -1,3 +1,5 @@
+import { getActiveVisitors, getTrafficReport } from "../services/analytics.js";
+import { analyticsQuery } from "../validators/analytics.validator.js";
 import PageView from "../models/PageView.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -60,6 +62,27 @@ function missingWebsite(res) {
     success: false, code: "WEBSITE_NOT_FOUND", message: "Website not found.",
   });
 }
+
+async function requireOwnedWebsite(req, res, next) {
+  const { id } = req.params;
+  if (!/^[a-f0-9]{24}$/i.test(id)) return missingWebsite(res);
+
+  const website = await Website.findOne({ _id: id, ownerId: req.user.id }).select("_id");
+  if (!website) return missingWebsite(res);
+
+  res.locals.websiteId = website._id;
+  next();
+}
+
+router.get("/:id/analytics/active", requireOwnedWebsite, async (req, res) => {
+  const activeVisitors = await getActiveVisitors(res.locals.websiteId);
+  res.json({ success: true, activeVisitors });
+});
+
+router.get("/:id/analytics", validate(analyticsQuery, "query"), requireOwnedWebsite, async (req, res) => {
+  const report = await getTrafficReport(res.locals.websiteId, res.locals.query);
+  res.json({ success: true, report });
+});
 
 router.patch("/:id", requireTrustedRequest, writeLimiter, validate(websiteSchema), async (req, res) => {
   const { id } = req.params;

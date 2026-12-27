@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { today } from '../data/dateRange'
-import { sampleNow } from '../data/sampleTraffic'
 
-import type { DailyTraffic } from '../data/trafficReport'
+import type { DailyTraffic } from '../types/analytics'
 
 const labels = { visitors: 'Visitors', views: 'Page views' }
 type Metric = keyof typeof labels
@@ -15,14 +13,13 @@ const fullDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 })
 
-function describeDate(date: string, partial = date === today) {
-  const cutoff = partial ? ' through ' + sampleNow.slice(11, 16) : ''
-  return fullDate.format(new Date(date)) + cutoff + ' UTC'
-}
-
-export default function TrafficChart({ days, siteId }: { days: DailyTraffic[]; siteId: string }) {
+export default function TrafficChart({ days, siteId, cutoff }: { cutoff: string; days: DailyTraffic[]; siteId: string }) {
   const [metric, setMetric] = useState<Metric>('visitors')
   if (!days.length) return <p className="p-4">No traffic data for these dates.</p>
+
+  function describeDate(date: string, partial: boolean) {
+    return fullDate.format(new Date(date)) + (partial ? ' through ' + cutoff : '') + ' UTC'
+  }
 
   const peak = days.reduce((best, day) => day[metric] > best[metric] ? day : best)
   const last = days[days.length - 1]
@@ -46,8 +43,8 @@ export default function TrafficChart({ days, siteId }: { days: DailyTraffic[]; s
       <p aria-live="polite" className="mt-2 text-[13px] text-secondary">
         {days.length > 1 ? 'Peak daily ' : 'Daily '}{labels[metric].toLowerCase()}{' '}
         <strong className="font-medium text-primary">{peak[metric].toLocaleString('en-US')}</strong>
-        {' on '}{describeDate(peak.date)}.
-        {last.date === today && ' The final day is partial.'}
+        {' on '}{describeDate(peak.date, peak.partial)}.
+        {last.partial && ' The final day is partial.'}
       </p>
       {firstPrevious && lastPrevious && (
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-secondary" role="status">
@@ -77,7 +74,7 @@ export default function TrafficChart({ days, siteId }: { days: DailyTraffic[]; s
                 if (!active || !day) return null
                 return (
                   <div role="status" className="max-w-44 rounded-control border border-border bg-surface p-3 text-xs shadow-lg">
-                    <p className="text-secondary">{describeDate(day.date)}</p>
+                    <p className="text-secondary">{describeDate(day.date, day.partial)}</p>
                     <p className="mt-1 text-sm">{labels[metric]} <strong>{day[metric].toLocaleString('en-US')}</strong></p>
                     {day.previous && (
                       <div className="mt-2 border-t border-border pt-2">
@@ -113,7 +110,7 @@ export default function TrafficChart({ days, siteId }: { days: DailyTraffic[]; s
               {days.map(day => (
                 <tr key={day.date} className="border-t border-border">
                   <th scope="row" className="p-2 text-left font-normal">
-                    {describeDate(day.date)}
+                    {describeDate(day.date, day.partial)}
                     {day.previous && <div className="text-secondary">Previous {describeDate(day.previous.date, day.previous.partial)}</div>}
                   </th>
                   <td className="p-2">

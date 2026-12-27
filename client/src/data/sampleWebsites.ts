@@ -6,10 +6,9 @@ export type Website = {
 
 export type SampleWebsite = Website & {
   id: 'oakly' | 'portfolio'
-  lastEvent: string
 }
 
 export const sampleWebsites: SampleWebsite[] = [
-  { id: 'oakly', name: 'Oakly', domain: 'oakly-blue.vercel.app', lastEvent: '17:58' },
-  { id: 'portfolio', name: 'Ashish\'s Portfolio', domain: 'portfolio.example', lastEvent: '17:46' },
+  { id: 'oakly', name: 'Oakly', domain: 'oakly-blue.vercel.app' },
+  { id: 'portfolio', name: 'Ashish\'s Portfolio', domain: 'portfolio.example' },
 ]

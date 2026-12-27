@@ -3,9 +3,9 @@ import { Pie, PieChart, ResponsiveContainer } from 'recharts'
 import type { IconType } from 'react-icons'
 import { FaAndroid, FaApple, FaChrome, FaFirefoxBrowser, FaLinux, FaSafari, FaWindows } from 'react-icons/fa6'
 import { PiDesktop, PiDeviceMobile, PiDeviceTablet, PiQuestion } from 'react-icons/pi'
+import type { RankedRow, TechnologyReport } from '../types/analytics'
 
-type Row = { label: string; count: number }
-type Props = { devices: Row[]; browsers: Row[]; systems: Row[]; total: number }
+type Props = TechnologyReport & { total: number }
 
 const icons: Record<string, IconType> = {
   Desktop: PiDesktop, Mobile: PiDeviceMobile, Tablet: PiDeviceTablet,
@@ -17,7 +17,7 @@ const colors: Record<string, string> = {
 }
 const card = 'min-w-0 rounded-card border border-border bg-surface p-4 md:p-6'
 
-function Values({ row, total }: { row: Row; total: number }) {
+function Values({ row, total }: { row: RankedRow; total: number }) {
   const Icon = icons[row.label] ?? PiQuestion
   return (
     <>
@@ -29,7 +29,7 @@ function Values({ row, total }: { row: Row; total: number }) {
   )
 }
 
-function Bars({ title, rows, total }: { title: string; rows: Row[]; total: number }) {
+function Bars({ title, rows, total }: { title: string; rows: RankedRow[]; total: number }) {
   return (
     <section aria-label={title} className={card}>
       <h2 className="font-semibold">{title}</h2>
